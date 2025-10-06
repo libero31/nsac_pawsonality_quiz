@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What NUST Paw-sonality Are You?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-image 0.6s ease-in-out;
+      min-height: 100vh;
+    }
+
+    #result-img {
+      width: 220px;
+      height: 220px;
+    }
+
+    #result-desc {
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    #result-desc::-webkit-scrollbar {
+      width: 6px;
+    }
+    #result-desc::-webkit-scrollbar-thumb {
+      background-color: #f472b6;
+      border-radius: 10px;
+    }
+
+    /* Restrict desktop view */
+    @media (min-width: 768px) {
+      body {
+        background: none !important;
+        background-color: #fffaf4 !important;
+      }
+      body::before {
+        content: '🐾 This quiz is only available on mobile view! Please open it on your phone :()';
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        height: 100vh;
+        width: 100%;
+        font-size: 1.2rem;
+        color: #333;
+        padding: 2rem;
+      }
+      #start-page, #quiz, #result { display: none !important; }
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+
+<body class="flex flex-col items-center justify-center text-center text-gray-800">
+
+  <!-- START PAGE -->
+  <div id="start-page" class="flex flex-col items-center justify-center space-y-4">
+    <h1 class="text-3xl font-bold bg-white bg-opacity-70 px-6 text-center
+ py-2 rounded-lg">Which NUST Paw-sonality Are You? 🐾</h1>
+    <button id="start-btn" class="bg-pink-500 text-white px-6 py-2 rounded-lg hover:bg-pink-600">Start Quiz</button>
+  </div>
+
+  <!-- QUIZ PAGE -->
+  <div id="quiz" class="hidden w-11/12 max-w-md bg-white bg-opacity-80 p-6 rounded-xl shadow-lg">
+    <div id="question-container" class="mb-4"></div>
+    <button id="next" class="bg-pink-500 text-white px-6 py-2 rounded-lg hover:bg-pink-600">Next</button>
+  </div>
+
+  <!-- RESULT PAGE -->
+  <div id="result" class="hidden flex flex-col items-center justify-center bg-white bg-opacity-80 p-6 rounded-xl shadow-lg">
+    <h2 id="result-name" class="text-2xl font-bold mb-4"></h2>
+    <img id="result-img" class="rounded-full border-4 border-pink-400 mb-4 object-cover" alt="Your Cat">
+    <p id="result-desc" class="text-base leading-relaxed text-gray-700 text-justify"></p>
+    <button id="restart-btn" class="mt-6 bg-pink-500 text-white px-6 py-2 rounded-lg hover:bg-pink-600">Restart</button>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      // --- Pawsonality Data ---
+      const results = {
+        Jatt: {
+          name: 'Jatt',
+          desc: `You, my friend, are Jatt. You're the kind of person that's always down to sneak out of class just to end up in the most wack-ass, sketchy corner of the campus in the name of "being a free soul". You ghost group projects like it’s a sport and swear you've got insane game with the ladies, yet fumble so often. You’re mysterious, hard to pin down, nonchalant, (clairo listener, matcha drinker...) — basically the campus urban myth that everyone swears they’ve seen at least once.`,
+          img: 'jatt.jpg'
+        },
+        Nugget: {
+          name: 'Nugget',
+          desc: `Congrats! You’re basically Nugget: the softie wrapped in a tough shell. You pretend not to care, but deep down you’re all about comfort and good vibes once people earn your trust. Most of your closest friends will tell you that their first impression of you was that you hated them. You'll talk up a big game but like to let the nerds handle the big stuff when it comes to group projects. You cannot be trusted with free food because the second no one's looking, doesn't matter if it's meant for 2 people or 4, that food is GONE.`,
+          img: 'nugget.jpg'
+        },
+        Cal: {
+          name: 'Cal',
+          desc: `You’re Cal, the library cat, aka everyone’s emotional support during finals week. Reliable, cozy, and always around when people need you, you’ve got better attendance than half your batchmates. You thrive in peaceful study zones and are VERY physically affectionate. You're the designated therapist and mom friend of the group, such that 15 minutes of talking to you and people will instantly feel better.`,
+          img: 'cal.jpg'
+        },
+        Mao: {
+          name: 'Mao',
+          desc: `You are Mao: the sassy, moody Queen of S3H. Everyone knows you for your side-eyes and dramatic exits, but deep down, you’ve got a soft spot for the people around you (though you’ll never admit it out loud). You act cold, brush off affection, and live for the theatrics of being “unbothered,” yet you’re always secretly tuned in. People say you hate them until one day you casually drop the most thoughtful thing they’ve ever heard and then vanish again like nothing happened. The campus diva with a hidden heart.`,
+          img: 'mao.jpg'
+        },
+        Theo: {
+          name: 'Theo',
+          desc: `Your wandering soul, my friend, most resembles our beloved Theo’s! The traveler with a limp that only adds to your legend. You have lived many lives, migrated from place to place, and claimed every new hallway as your kingdom. You walk like a story, like a paradox. Softness and stubbornness. And though you may look like the aloof wanderer, in truth you are hopelessly drawn to warmth. Your greatest treasure is not adventure but a lap, a pair of arms, a place to melt completely and remind the world how good it feels to love and be loved. Theo is the poet disguised as a drifter, the cuddle wrapped in mystery, and that is you too.`,
+          img: 'theo.jpg'
+        },
+        Cheesecake: {
+          name: 'Cheesecake',
+          desc: `The sad-eyed dreamer, the nonchalant soul who makes apathy look like art. You are Cheesecake!! You drift through life with a face that says “it’s all too much” and an aura that says “but whatever.” You are the one who leans back while the world burns, quietly munching your snacks like the tragic main character of an indie film. Chaos doesn’t scare you, it just decorates your afternoons. You don’t chase attention, yet somehow you get it, because your whole personality is a mix of comedy and melancholy. Cheesecake is the jester of sighs, the clown who pretends not to care, and you carry that same quiet, magnetic tragedy.`,
+          img: 'cheesecake.jpg'
+        },
+        Kharbooza: {
+          name: 'Kharbooza',
+          desc: `Your spirit embodies Kharbooza! A lion in disguise, a king in fluff, a ruler who prefers laps over thrones. You are majestic and enormous, radiating calm like a cathedral, yet you fold into the crook of an arm as if that was your royal seat all along. Your mornings are sacred, slow, and steady, your presence heavy but warm. People are drawn to you not because you demand it, but because you simply exist with such grandeur it feels impossible not to notice. Kharbooza is the monarch who knows affection is power, the ridiculous and the regal all in one, and that, dear friend, is exactly what you embody.`,
+          img: 'kharbooza.jpg'
+        },
+        Luna: {
+          name: 'Luna',
+          desc: `You’re Luna: the quiet powerhouse, the survivor who’s seen things and carries yourself with a calm resilience. You’re not flashy, not loud, but people can feel your strength just being around you. You’ve been through storms, and instead of breaking, you’ve learned to bend, grow, and glow softer yet stronger. You give off “mystic healer” energy, the kind who offers advice that sounds simple but sticks with people for years. You don’t waste words, but when you do speak, it hits. Lowkey, you’re the moon everyone orbits without realizing it: a steady light in the dark, a strong survivor.`,
+          img: 'luna.jpg'
+        }
+      };
+
+      // --- Quiz Logic ---
+      const questions = [
+        {
+          text: 'Class ends early, where are you hanging out?',
+          options: [
+            { text: 'The Concordias (khaana!)', cat: 'Cheesecake' },
+            { text: 'Library (time to lock in)', cat: 'Cal' },
+            { text: 'Hostel/Ghar (bedrotting)', cat: 'Luna' },
+            { text: 'Wandering around campus', cat: 'Jatt' },
+            { text: 'Staying in my Department', cat: 'Mao' }
+          ]
+        },
+        {
+          text: 'How do you usually travel around campus?',
+          options: [
+            { text: 'I love walking', cat: 'Kharbooza' },
+            { text: 'Shuttle', cat: 'Theo' },
+            { text: 'Ride with a friend', cat: 'Theo' },
+            { text: 'Chilling in one place', cat: 'Mao' },
+            { text: 'Own car/motorbike', cat: 'Theo' }
+          ]
+        },
+        {
+          text: 'Free food spotted at an event — what’s your move?',
+          options: [
+            { text: 'Take some politely', cat: 'Kharbooza' },
+            { text: 'Grab ASAP before it’s gone', cat: 'Mao' },
+            { text: 'Wait till no one’s watching', cat: 'Nugget' },
+            { text: 'Not interested', cat: 'Luna' }
+          ]
+        },
+        {
+          text: 'How do you deal with random strangers approaching you?',
+          options: [
+            { text: 'Ignore them', cat: 'Nugget' },
+            { text: 'Wait for them to speak first', cat: 'Mao' },
+            { text: 'Be friendly — they might be cool', cat: 'Kharbooza' },
+            { text: 'Run away immediately', cat: 'Bhatti' }
+          ]
+        },
+        {
+          text: 'What’s your favorite time at NUST?',
+          options: [
+            { text: 'Early morning peace', cat: 'Kharbooza' },
+            { text: 'Afternoon chaos', cat: 'Cheesecake' },
+            { text: 'Evening hangouts', cat: 'Mao' },
+            { text: 'Nighttime jamming sessions', cat: 'Bhatti' }
+          ]
+        },
+        {
+          text: 'In a group project, you are…',
+          options: [
+            { text: 'Leader keeping everyone together', cat: 'Mao' },
+            { text: 'Ghost who never shows up', cat: 'Jatt' },
+            { text: 'Talker but no work', cat: 'Nugget' },
+            { text: 'Chill helper', cat: 'Kharbooza' }
+          ]
+        }
+      ];
+
+      let currentQuestion = 0;
+      let scores = {};
+
+      const startPage = document.getElementById('start-page');
+      const startBtn = document.getElementById('start-btn');
+      const quiz = document.getElementById('quiz');
+      const result = document.getElementById('result');
+      const resultName = document.getElementById('result-name');
+      const resultDesc = document.getElementById('result-desc');
+      const resultImg = document.getElementById('result-img');
+      const nextButton = document.getElementById('next');
+      const restartBtn = document.getElementById('restart-btn');
+      const questionContainer = document.getElementById('question-container');
+
+      function setBackground(stage) {
+        if (stage === 'start') document.body.style.backgroundImage = "url('1.jpg')";
+        else if (stage === 'quiz') document.body.style.backgroundImage = "url('2.jpg')";
+        else if (stage === 'result') document.body.style.backgroundImage = "url('3.jpg')";
+      }
+
+      startBtn.addEventListener('click', () => {
+        startPage.classList.add('hidden');
+        quiz.classList.remove('hidden');
+        setBackground('quiz');
+        loadQuestion();
+        nextButton.disabled = true;
+      });
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        questionContainer.innerHTML = `<h2 class='text-lg font-semibold mb-2'>${q.text}</h2>` +
+          q.options.map(o => `
+            <button class='option w-full text-left border rounded-lg p-2 my-1 hover:bg-pink-100' data-cat='${o.cat}'>
+              ${o.text}
+            </button>
+          `).join('');
+        document.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', selectOption));
+      }
+
+      function selectOption(e) {
+        const cat = e.target.dataset.cat;
+        scores[cat] = (scores[cat] || 0) + 1;
+        nextButton.disabled = false;
+      }
+
+      nextButton.addEventListener('click', () => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+          nextButton.disabled = true;
+        } else {
+          showResult();
+        }
+      });
+
+      function showResult() {
+        quiz.classList.add('hidden');
+        result.classList.remove('hidden');
+        setBackground('result');
+        const topCat = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const data = results[topCat] || { name: 'Mystery Cat', desc: 'You’re one of a kind!', img: 'default.jpg' };
+        resultName.textContent = `You are ${data.name}!`;
+        resultDesc.textContent = data.desc;
+        resultImg.src = data.img;
+      }
+
+      restartBtn.addEventListener('click', () => {
+        result.classList.add('hidden');
+        startPage.classList.remove('hidden');
+        scores = {};
+        currentQuestion = 0;
+        setBackground('start');
+      });
+
+      setBackground('start');
+    });
+  </script>
+</body>
+</html>
